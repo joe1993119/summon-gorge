@@ -1,3 +1,21 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>召喚峽谷 Summon Gorge</title>
-<meta http-equiv="refresh" content="0; url=https://summon-gorge.github.io/"><link rel="canonical" href="https://summon-gorge.github.io/"></head>
-<body><p>遊戲搬家了：<a href="https://summon-gorge.github.io/">https://summon-gorge.github.io/</a></p></body></html>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>召喚峽谷 Summon Gorge</title><link rel="canonical" href="https://summon-gorge.github.io/"></head>
+<body style="font:20px sans-serif;text-align:center;padding-top:30vh">遊戲搬家了，正在帶你過去…<br><a href="https://summon-gorge.github.io/">https://summon-gorge.github.io/</a>
+<script>
+// 有舊進度就一起帶過去（這裡的不會刪掉）；沒有就直接去新網址
+const NEW = 'https://summon-gorge.github.io/', ask = (q) => new Promise((a, b) => { q.onsuccess = () => a(q.result); q.onerror = () => b(q.error); });
+(async () => {
+  let to = NEW;
+  try {
+    if (!localStorage.getItem('moved') && (!indexedDB.databases || (await indexedDB.databases()).some((d) => d.name === '/userfs'))) {
+      const db = await ask(indexedDB.open('/userfs'));
+      if (db.objectStoreNames.contains('FILE_DATA')) {
+        const store = db.transaction('FILE_DATA').objectStore('FILE_DATA'), keys = (await ask(store.getAllKeys())).filter((k) => /\/save(_[23])?\.cfg$/.test(k)), saves = [];
+        for (const k of keys) { const r = await ask(store.get(k)); if (r && r.contents) saves.push(new TextDecoder().decode(r.contents)); }
+        if (saves.length) { to = NEW + 'move.html#' + btoa(unescape(encodeURIComponent(JSON.stringify(saves)))); localStorage.setItem('moved', '1'); }
+      }
+      db.close();
+    }
+  } catch (e) { console.log(e); }
+  location.replace(to);
+})();
+</script></body></html>
